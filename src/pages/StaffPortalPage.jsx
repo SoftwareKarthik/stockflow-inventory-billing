@@ -65,22 +65,30 @@ export default function StaffPortalPage({ staffSession, onLogout }) {
   const halfDayRate = Math.round(perDayRate / 2);
 
   const chronological = [...attendance].sort((a, b) => a.att_date.localeCompare(b.att_date));
-  let runningTotal = 0;
-  const enrichedChrono = chronological.map((row, index) => {
-    const dayEarned =
-      row.status === "Present"
-        ? perDayRate
-        : row.status === "Half-Day"
-        ? perDayRate / 2
-        : 0;
-    runningTotal += dayEarned;
-    return {
-      ...row,
-      dayNumber: index + 1,
-      dayEarned: Math.round(dayEarned),
-      runningTotal: Math.round(runningTotal),
-    };
-  });
+  const { list: enrichedChrono, total: totalEarnedExact } = chronological.reduce(
+    (acc, row, index) => {
+      const dayEarned =
+        row.status === "Present"
+          ? perDayRate
+          : row.status === "Half-Day"
+          ? perDayRate / 2
+          : 0;
+      const nextTotal = acc.total + dayEarned;
+      return {
+        total: nextTotal,
+        list: [
+          ...acc.list,
+          {
+            ...row,
+            dayNumber: index + 1,
+            dayEarned: Math.round(dayEarned),
+            runningTotal: Math.round(nextTotal),
+          },
+        ],
+      };
+    },
+    { list: [], total: 0 }
+  );
 
   const filteredAttendance = [...enrichedChrono].reverse().filter((a) => inRange(a.att_date));
   const displayedAttendance = filteredAttendance.filter(
@@ -94,7 +102,7 @@ export default function StaffPortalPage({ staffSession, onLogout }) {
   const effectiveDays = presentDays + halfDays * 0.5;
   const progressPct = Math.min(100, Math.round((effectiveDays / 30) * 100));
 
-  const earnedAllTime = Math.round(runningTotal);
+  const earnedAllTime = Math.round(totalEarnedExact);
   const totalReceivedAllTime = salaries.reduce((sum, s) => sum + Number(s.amount || 0), 0);
   const balanceDue = Math.max(0, earnedAllTime - totalReceivedAllTime);
   const advancePaid = Math.max(0, totalReceivedAllTime - earnedAllTime);
