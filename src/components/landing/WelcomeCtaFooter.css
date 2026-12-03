@@ -1,0 +1,114 @@
+.cta-footer-wrap {
+  background: #ffffff;
+  padding: 28px 24px 70px;
+  text-align: center;
+  perspective: 1200px;
+}
+
+.namaste-banner {
+  position: relative;
+  overflow: hidden;
+  max-width: 960px;
+  margin: 0 auto 68px;
+  background: linear-gradient(135deg, #e11d48 0%, #c81e3a 55%, #9f1239 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 54px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  text-align: left;
+  transform: rotateX(6deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+  box-shadow:
+    0 10px 0 #7f1d1d,
+    0 32px 65px -15px rgba(190, 18, 60, 0.52),
+    inset 0 2px 3px rgba(255, 255, 255, 0.32);
+}
+
+/* Glossy 3D Light Flash Sweep */
+.namaste-banner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.75s ease;
+  pointer-events: none;
+}
+
+.namaste-banner:hover {
+  transform: rotateX(0deg) translateY(-6px);
+  box-shadow:
+    0 12px 0 #7f1d1d,
+    0 42px 80px -15px rgba(190, 18, 60, 0.62),
+    inset 0 2px 3px rgba(255, 255, 255, 0.4);
+}
+
+.namaste-banner:hover::after {
+  left: 145%;
+}
+
+.namaste-banner h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.namaste-banner p {
+  font-size: 15px;
+  color: #ffe4e6;
+  margin-top: 8px;
+}
+
+/* Tactile 3D Gold Push Button */
+.btn-gold {
+  background: linear-gradient(180deg, #fde047, #facc15);
+  color: #0f172a;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow:
+    0 5px 0 #b45309,
+    0 14px 26px -6px rgba(0, 0, 0, 0.35),
+    inset 0 2px 2px rgba(255, 255, 255, 0.65);
+  transition: all 0.16s ease;
+}
+
+.btn-gold:hover {
+  background: linear-gradient(180deg, #fef08a, #fde047);
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 #b45309,
+    0 18px 30px -6px rgba(0, 0, 0, 0.42);
+}
+
+.btn-gold:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #b45309;
+}
+
+.made-in-india {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0b1b3b;
+}
+
+.made-in-india span {
+  color: #c81e3a;
+}
+
+.footer-copy {
+  font-size: 12.5px;
+  color: #64748b;
+  margin-top: 10px;
+}

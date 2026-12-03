@@ -1,0 +1,130 @@
+.features-section {
+  background: #ffffff;
+  padding: 36px 24px 90px;
+}
+
+.einvoice-banner {
+  position: relative;
+  overflow: hidden;
+  max-width: 960px;
+  margin: 0 auto 72px;
+  background: linear-gradient(90deg, #fff1eb, #ffede5);
+  border-radius: 16px;
+  padding: 28px 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  border: 1px solid #fde2d5;
+  box-shadow: 0 12px 30px -12px rgba(220, 38, 38, 0.14);
+}
+
+.einvoice-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.einvoice-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.45);
+}
+
+.einvoice-left h4 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0b1b3b;
+}
+
+.einvoice-left p {
+  font-size: 14px;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.feature-cards-grid {
+  max-width: 960px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  perspective: 1000px;
+}
+
+.biz-card {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #eef0f7;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.08);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s;
+}
+
+.biz-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent, rgba(255, 241, 235, 0.85), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s ease;
+  pointer-events: none;
+}
+
+.biz-card:hover {
+  transform: translateY(-7px) rotateX(3deg);
+  border-color: #fecaca;
+  box-shadow: 0 24px 48px -14px rgba(15, 23, 42, 0.16);
+}
+
+.biz-card:hover::after {
+  left: 140%;
+}
+
+.biz-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.biz-card-head h4 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0b1b3b;
+}
+
+.biz-card p {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.biz-link {
+  background: none;
+  border: none;
+  color: #dc2626;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .feature-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

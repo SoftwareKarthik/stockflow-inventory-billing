@@ -1,0 +1,109 @@
+.transactions-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.tx-hero-banner {
+  background: linear-gradient(135deg, #fff1eb 0%, #ffe6dc 100%);
+  border: 1.5px solid #fed7c7;
+  border-radius: 20px;
+  padding: 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  box-shadow: 0 6px 0 #f3d5c8, 0 18px 34px -14px rgba(220, 38, 38, 0.16);
+}
+
+.tx-hero-banner h2 {
+  font-size: 23px;
+  font-weight: 800;
+  color: #0b1b3b;
+}
+
+.tx-hero-banner p {
+  font-size: 13.5px;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.tx-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tx-stat-chip {
+  background: #ffffff;
+  border: 1px solid #fed7c7;
+  border-radius: 13px;
+  padding: 10px 18px;
+  box-shadow: 0 4px 0 #f3d5c8;
+  min-width: 130px;
+}
+
+.tx-stat-chip span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.tx-stat-chip strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  color: #0b1b3b;
+  margin-top: 2px;
+}
+
+.tx-filter-bar {
+  background: #ffffff;
+  border: 1px solid #f1e6e1;
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: 0 5px 0 #e9dfd9, 0 14px 28px -12px rgba(15, 23, 42, 0.08);
+}
+
+.tx-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tx-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1.5px solid #fecaca;
+  background: #ffffff;
+  color: #dc2626;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #fecaca;
+  transition: all 0.16s ease;
+}
+
+.tx-view-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+  box-shadow: 0 3px 0 #991b1b;
+}
+
+.tx-view-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #991b1b;
+}

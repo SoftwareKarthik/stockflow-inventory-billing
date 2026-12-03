@@ -1,0 +1,12 @@
+.billing-page {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .billing-page {
+    grid-template-columns: 1fr;
+  }
+}
