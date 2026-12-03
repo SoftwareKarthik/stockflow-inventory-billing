@@ -1,10 +1,16 @@
 import { useState } from "react";
-import { Mail, Lock, User, Building2, Phone, ArrowRight, X } from "lucide-react";
+import { Mail, Lock, User, Building2, Phone, KeyRound, ArrowRight, X } from "lucide-react";
 import InputField from "../auth/InputField";
 import { supabase } from "../../lib/supabaseClient";
 import "./AuthModal.css";
 
-export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess }) {
+export default function AuthModal({
+  isOpen,
+  initialMode,
+  onClose,
+  onAuthSuccess,
+  onStaffAuthSuccess,
+}) {
   const [overrideMode, setOverrideMode] = useState(null);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -13,6 +19,8 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
     phone: "",
     email: "",
     password: "",
+    staffPhone: "",
+    staffPin: "",
   });
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -41,6 +49,24 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
     setLoading(true);
 
     try {
+      if (mode === "staff") {
+        const cleanPhone = formData.staffPhone.trim();
+        const cleanPin = formData.staffPin.trim();
+        const { data, error: rpcError } = await supabase.rpc("get_staff_portal", {
+          p_phone: cleanPhone,
+          p_pin: cleanPin,
+        });
+
+        if (rpcError) throw rpcError;
+
+        setOverrideMode(null);
+        onStaffAuthSuccess({
+          ...data,
+          credentials: { phone: cleanPhone, pin: cleanPin },
+        });
+        return;
+      }
+
       if (mode === "signup") {
         if (formData.password.length < 6) {
           setError("Password must be at least 6 characters.");
@@ -62,7 +88,6 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
 
         if (signUpError) throw signUpError;
 
-        // If Email Confirmation is still ON in Supabase
         if (!data.session) {
           setInfo("Account created! Please confirm your email, then Sign In.");
           setOverrideMode("login");
@@ -78,10 +103,7 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
           email: formData.email.trim(),
         };
 
-        const { error: profileError } = await supabase
-          .from("profiles")
-          .upsert(profileRow);
-
+        const { error: profileError } = await supabase.from("profiles").upsert(profileRow);
         if (profileError) throw profileError;
 
         setOverrideMode(null);
@@ -95,7 +117,6 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
         return;
       }
 
-      // SIGN IN MODE
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email: formData.email.trim(),
         password: formData.password,
@@ -120,7 +141,6 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
         email: profile?.email || data.user.email,
       };
 
-      // Ensure profile row exists if user verified email later
       if (!profile) {
         await supabase.from("profiles").upsert({
           id: resolvedAdmin.id,
@@ -146,10 +166,16 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
         <button onClick={handleClose} className="auth-modal-close"><X size={16} /></button>
 
         <h3 style={{ fontSize: "22px", fontWeight: 800, color: "#0b1b3b" }}>
-          {mode === "login" ? "Admin Sign In" : "Register Your Store"}
+          {mode === "staff"
+            ? "Staff Portal Login"
+            : mode === "login"
+            ? "Admin Sign In"
+            : "Register Your Store"}
         </h3>
         <p style={{ fontSize: "13px", color: "#64748b", marginTop: "4px" }}>
-          Secure cloud workspace for your shop inventory & GST billing.
+          {mode === "staff"
+            ? "Check your attendance, absent dates & salary payouts."
+            : "Secure cloud workspace for your shop inventory & GST billing."}
         </p>
 
         <div className="auth-modal-tabs">
@@ -158,7 +184,14 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
             onClick={() => { setOverrideMode("login"); setError(""); setInfo(""); }}
             className={`auth-modal-tab ${mode === "login" ? "active" : ""}`}
           >
-            Sign In
+            Admin Login
+          </button>
+          <button
+            type="button"
+            onClick={() => { setOverrideMode("staff"); setError(""); setInfo(""); }}
+            className={`auth-modal-tab ${mode === "staff" ? "active" : ""}`}
+          >
+            Staff Login
           </button>
           <button
             type="button"
@@ -182,15 +215,40 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
         )}
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          {mode === "signup" && (
+          {mode === "staff" ? (
             <>
-              <InputField label="Admin Name" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Karthik" icon={User} />
-              <InputField label="Shop / Supermarket Name" name="storeName" value={formData.storeName} onChange={handleChange} placeholder="e.g. Sri Sai Supermarket" icon={Building2} />
-              <InputField label="Phone Number" type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="e.g. +91 98765 43210" icon={Phone} />
+              <InputField
+                label="Staff Phone Number"
+                type="tel"
+                name="staffPhone"
+                value={formData.staffPhone}
+                onChange={handleChange}
+                placeholder="e.g. 9876543210"
+                icon={Phone}
+              />
+              <InputField
+                label="4-Digit Staff PIN"
+                type="password"
+                name="staffPin"
+                value={formData.staffPin}
+                onChange={handleChange}
+                placeholder="••••"
+                icon={KeyRound}
+              />
+            </>
+          ) : (
+            <>
+              {mode === "signup" && (
+                <>
+                  <InputField label="Admin Name" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Karthik" icon={User} />
+                  <InputField label="Shop / Supermarket Name" name="storeName" value={formData.storeName} onChange={handleChange} placeholder="e.g. Sri Sai Supermarket" icon={Building2} />
+                  <InputField label="Phone Number" type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="e.g. +91 98765 43210" icon={Phone} />
+                </>
+              )}
+              <InputField label="Admin Email" type="email" name="email" value={formData.email} onChange={handleChange} placeholder="owner@yourshop.com" icon={Mail} />
+              <InputField label="Password" type="password" name="password" value={formData.password} onChange={handleChange} placeholder="Min. 6 characters" icon={Lock} />
             </>
           )}
-          <InputField label="Admin Email" type="email" name="email" value={formData.email} onChange={handleChange} placeholder="owner@yourshop.com" icon={Mail} />
-          <InputField label="Password" type="password" name="password" value={formData.password} onChange={handleChange} placeholder="Min. 6 characters" icon={Lock} />
 
           <button
             type="submit"
@@ -200,6 +258,8 @@ export default function AuthModal({ isOpen, initialMode, onClose, onAuthSuccess 
           >
             {loading
               ? "Please wait..."
+              : mode === "staff"
+              ? "Open Staff Portal"
               : mode === "login"
               ? "Sign In to Workspace"
               : "Create Store Account"}

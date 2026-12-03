@@ -46,9 +46,6 @@ export default function DashboardPage({
   return (
     <div className="dashboard-page">
       <div className="dash-hero-banner">
-        <div className="hero-orb-1" />
-        <div className="hero-orb-2" />
-
         <div className="dash-hero-content">
           <div className="live-status-pill">
             <span className="live-dot" />
@@ -56,8 +53,8 @@ export default function DashboardPage({
           </div>
           <h2>Welcome back, {admin.name} 👋</h2>
           <p>
-            Real-time stock control & GST billing command deck for{" "}
-            <strong style={{ color: "#fde047" }}>{admin.storeName}</strong>.
+            Real-time stock control & GST billing workspace for{" "}
+            <strong style={{ color: "#dc2626" }}>{admin.storeName}</strong>.
           </p>
         </div>
 
@@ -77,33 +74,9 @@ export default function DashboardPage({
       </div>
 
       <div className="kpi-wrapper-card">
-        <StatCard
-          label="Total Products"
-          value={totalProducts}
-          trend="Live"
-          trendUp
-          subtext="Active SKUs"
-          icon={Package}
-          gradient="purple"
-        />
-        <StatCard
-          label="Total Stock Units"
-          value={totalStockUnits}
-          trend="Synced"
-          trendUp
-          subtext="Available Quantity"
-          icon={Boxes}
-          gradient="blue"
-        />
-        <StatCard
-          label="Inventory Value"
-          value={`₹${totalStockValue.toLocaleString("en-IN")}`}
-          trend="Real-Time"
-          trendUp
-          subtext="Retail Valuation"
-          icon={IndianRupee}
-          gradient="cyan"
-        />
+        <StatCard label="Total Products" value={totalProducts} trend="Live" trendUp subtext="Active SKUs" icon={Package} gradient="purple" />
+        <StatCard label="Total Stock Units" value={totalStockUnits} trend="Synced" trendUp subtext="Available Quantity" icon={Boxes} gradient="blue" />
+        <StatCard label="Inventory Value" value={`₹${totalStockValue.toLocaleString("en-IN")}`} trend="Real-Time" trendUp subtext="Retail Valuation" icon={IndianRupee} gradient="cyan" />
         <StatCard
           label="Low Stock Alerts"
           value={lowStockCount}

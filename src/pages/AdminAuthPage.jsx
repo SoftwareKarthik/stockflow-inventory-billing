@@ -6,7 +6,7 @@ import BusinessFeaturesSection from "../components/landing/BusinessFeaturesSecti
 import WelcomeCtaFooter from "../components/landing/WelcomeCtaFooter";
 import AuthModal from "../components/landing/AuthModal";
 
-export default function AdminAuthPage({ onAuthSuccess }) {
+export default function AdminAuthPage({ onAuthSuccess, onStaffAuthSuccess }) {
   const [authModal, setAuthModal] = useState({ open: false, mode: "login" });
 
   const openAuth = (mode) => setAuthModal({ open: true, mode });
@@ -24,6 +24,7 @@ export default function AdminAuthPage({ onAuthSuccess }) {
         initialMode={authModal.mode}
         onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
         onAuthSuccess={onAuthSuccess}
+        onStaffAuthSuccess={onStaffAuthSuccess}
       />
     </div>
   );

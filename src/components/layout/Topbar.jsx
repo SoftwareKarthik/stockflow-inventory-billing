@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Boxes, LayoutDashboard, Package, Tags, ReceiptText,
-  History, Bell, LogOut, Mail, Store, Phone, CheckCircle2,
+  History, Users, Bell, LogOut, Mail, Store, Phone, CheckCircle2,
 } from "lucide-react";
 import "./Topbar.css";
 
@@ -11,6 +11,7 @@ const navItems = [
   { id: "categories", label: "Categories", icon: Tags },
   { id: "billing", label: "Generate Bill", icon: ReceiptText },
   { id: "transactions", label: "Transactions", icon: History },
+  { id: "staff", label: "Staff", icon: Users },
 ];
 
 const logoThemes = ["logo-crimson", "logo-ocean", "logo-emerald", "logo-violet"];

@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import AdminAuthPage from "./pages/AdminAuthPage";
+import StaffPortalPage from "./pages/StaffPortalPage";
 import DashboardPage from "./pages/DashboardPage";
 import ProductsPage from "./pages/ProductsPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import BillingPage from "./pages/BillingPage";
 import TransactionsPage from "./pages/TransactionsPage";
+import StaffPage from "./pages/StaffPage";
 import Topbar from "./components/layout/Topbar";
 import { supabase } from "./lib/supabaseClient";
 
@@ -43,6 +45,7 @@ const mapInvoiceFromDb = (row) => ({
 
 export default function App() {
   const [admin, setAdmin] = useState(null);
+  const [staffSession, setStaffSession] = useState(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [dataLoading, setDataLoading] = useState(false);
   const [activePage, setActivePage] = useState("dashboard");
@@ -50,35 +53,35 @@ export default function App() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [staffMembers, setStaffMembers] = useState([]);
+  const [staffAttendance, setStaffAttendance] = useState([]);
+  const [staffSalaries, setStaffSalaries] = useState([]);
 
   const loadStoreData = useCallback(async (userId) => {
     setDataLoading(true);
     try {
-      const [catRes, prodRes, invRes] = await Promise.all([
-        supabase
-          .from("categories")
-          .select("name")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: true }),
-        supabase
-          .from("products")
-          .select("*")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("invoices")
-          .select("*")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false }),
+      const [catRes, prodRes, invRes, staffRes, attRes, salRes] = await Promise.all([
+        supabase.from("categories").select("name").eq("user_id", userId).order("created_at", { ascending: true }),
+        supabase.from("products").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+        supabase.from("invoices").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+        supabase.from("staff_members").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+        supabase.from("staff_attendance").select("*").eq("user_id", userId).order("att_date", { ascending: false }),
+        supabase.from("staff_salaries").select("*").eq("user_id", userId).order("paid_date", { ascending: false }),
       ]);
 
       if (catRes.error) throw catRes.error;
       if (prodRes.error) throw prodRes.error;
       if (invRes.error) throw invRes.error;
+      if (staffRes.error) throw staffRes.error;
+      if (attRes.error) throw attRes.error;
+      if (salRes.error) throw salRes.error;
 
       setCategories((catRes.data || []).map((c) => c.name));
       setProducts((prodRes.data || []).map(mapProductFromDb));
       setTransactions((invRes.data || []).map(mapInvoiceFromDb));
+      setStaffMembers(staffRes.data || []);
+      setStaffAttendance(attRes.data || []);
+      setStaffSalaries(salRes.data || []);
     } catch (err) {
       console.error("Failed to load store data:", err.message);
     } finally {
@@ -131,6 +134,7 @@ export default function App() {
   }, [loadStoreData]);
 
   const handleAuthSuccess = async (adminData) => {
+    setStaffSession(null);
     setAdmin(adminData);
     setActivePage("dashboard");
     await loadStoreData(adminData.id);
@@ -142,6 +146,9 @@ export default function App() {
     setCategories([]);
     setProducts([]);
     setTransactions([]);
+    setStaffMembers([]);
+    setStaffAttendance([]);
+    setStaffSalaries([]);
   };
 
   const handleSaveProduct = async (productData) => {
@@ -208,7 +215,6 @@ export default function App() {
 
   const handleDeleteProduct = async (id) => {
     if (!window.confirm("Delete this product from inventory?")) return;
-
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) {
       alert("Failed to delete product: " + error.message);
@@ -220,7 +226,6 @@ export default function App() {
   const handleUpdateQty = async (productId, delta) => {
     const target = products.find((p) => p.id === productId);
     if (!target) return;
-
     const nextStock = Math.max(0, target.stock + delta);
     const { error } = await supabase
       .from("products")
@@ -241,11 +246,7 @@ export default function App() {
       alert("Category already exists!");
       return;
     }
-
-    const { error } = await supabase
-      .from("categories")
-      .insert({ user_id: admin.id, name });
-
+    const { error } = await supabase.from("categories").insert({ user_id: admin.id, name });
     if (error) {
       alert("Failed to add category: " + error.message);
       return;
@@ -258,13 +259,7 @@ export default function App() {
       alert("Cannot delete: products are currently using this category.");
       return;
     }
-
-    const { error } = await supabase
-      .from("categories")
-      .delete()
-      .eq("user_id", admin.id)
-      .eq("name", name);
-
+    const { error } = await supabase.from("categories").delete().eq("user_id", admin.id).eq("name", name);
     if (error) {
       alert("Failed to delete category: " + error.message);
       return;
@@ -305,15 +300,11 @@ export default function App() {
       billData.items.map((sold) => {
         const current = products.find((p) => p.id === sold.id);
         const nextStock = Math.max(0, (current?.stock || 0) - sold.qty);
-        return supabase
-          .from("products")
-          .update({ stock: nextStock })
-          .eq("id", sold.id);
+        return supabase.from("products").update({ stock: nextStock }).eq("id", sold.id);
       })
     );
 
     const newInvoice = mapInvoiceFromDb(data);
-
     setProducts((prev) =>
       prev.map((p) => {
         const sold = billData.items.find((i) => i.id === p.id);
@@ -321,8 +312,84 @@ export default function App() {
       })
     );
     setTransactions((prev) => [newInvoice, ...prev]);
-
     return newInvoice;
+  };
+
+  const handleAddStaff = async (staffData) => {
+    const { data, error } = await supabase
+      .from("staff_members")
+      .insert({
+        user_id: admin.id,
+        name: staffData.name,
+        phone: staffData.phone,
+        role: staffData.role,
+        monthly_salary: staffData.monthlySalary,
+        joining_date: staffData.joiningDate,
+        pin: staffData.pin,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      alert("Failed to add staff: " + error.message);
+      return false;
+    }
+    setStaffMembers((prev) => [data, ...prev]);
+    return true;
+  };
+
+  const handleDeleteStaff = async (id) => {
+    if (!window.confirm("Remove this staff member and their records?")) return;
+    const { error } = await supabase.from("staff_members").delete().eq("id", id);
+    if (error) {
+      alert("Failed to remove staff: " + error.message);
+      return;
+    }
+    setStaffMembers((prev) => prev.filter((s) => s.id !== id));
+    setStaffAttendance((prev) => prev.filter((a) => a.staff_id !== id));
+    setStaffSalaries((prev) => prev.filter((s) => s.staff_id !== id));
+  };
+
+  const handleMarkAttendance = async (staffId, attDate, status) => {
+    const { data, error } = await supabase
+      .from("staff_attendance")
+      .upsert(
+        { user_id: admin.id, staff_id: staffId, att_date: attDate, status },
+        { onConflict: "staff_id,att_date" }
+      )
+      .select()
+      .single();
+
+    if (error) {
+      alert("Failed to mark attendance: " + error.message);
+      return;
+    }
+    setStaffAttendance((prev) => {
+      const rest = prev.filter((a) => !(a.staff_id === staffId && a.att_date === attDate));
+      return [data, ...rest];
+    });
+  };
+
+  const handlePaySalary = async (payData) => {
+    const { data, error } = await supabase
+      .from("staff_salaries")
+      .insert({
+        user_id: admin.id,
+        staff_id: payData.staffId,
+        amount: payData.amount,
+        paid_date: payData.paidDate,
+        payment_mode: payData.paymentMode,
+        note: payData.note,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      alert("Failed to record salary: " + error.message);
+      return false;
+    }
+    setStaffSalaries((prev) => [data, ...prev]);
+    return true;
   };
 
   if (authChecking) {
@@ -333,8 +400,22 @@ export default function App() {
     );
   }
 
+  if (staffSession) {
+    return (
+      <StaffPortalPage
+        staffSession={staffSession}
+        onLogout={() => setStaffSession(null)}
+      />
+    );
+  }
+
   if (!admin) {
-    return <AdminAuthPage onAuthSuccess={handleAuthSuccess} />;
+    return (
+      <AdminAuthPage
+        onAuthSuccess={handleAuthSuccess}
+        onStaffAuthSuccess={(data) => setStaffSession(data)}
+      />
+    );
   }
 
   const lowStockProducts = products.filter((p) => p.stock <= p.minStock);
@@ -397,6 +478,18 @@ export default function App() {
               <TransactionsPage
                 transactions={transactions}
                 storeName={admin.storeName}
+              />
+            )}
+
+            {activePage === "staff" && (
+              <StaffPage
+                staffMembers={staffMembers}
+                attendance={staffAttendance}
+                salaries={staffSalaries}
+                onAddStaff={handleAddStaff}
+                onDeleteStaff={handleDeleteStaff}
+                onMarkAttendance={handleMarkAttendance}
+                onPaySalary={handlePaySalary}
               />
             )}
           </>
